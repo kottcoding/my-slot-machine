@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องสุ่มตัวเลข</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        /* สไตล์หลักของหน้าเว็บ */
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(135deg, #000, #1a1a1a);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* คอนเทนเนอร์หลักของเกม */
+        .game-container {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            border: 5px solid #ffcc00;
+            max-width: 90%;
+            width: 600px;
+        }
+
+        /* หัวข้อ */
+        h1 {
+            color: #ffde59;
+            text-shadow: 2px 2px 4px #000;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        /* ส่วนควบคุม */
+        .controls {
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .controls label {
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .controls select {
+            font-family: 'Press Start 2P', cursive;
+            padding: 10px;
+            border: 3px solid #ffcc00;
+            border-radius: 8px;
+            background-color: #2c5364;
+            color: #fff;
+            font-size: 1rem;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            width: 150px;
+            text-align: center;
+        }
+
+        .controls select:focus {
+            outline: none;
+            box-shadow: 0 0 5px #ffcc00;
+        }
+
+        /* ปุ่มกดสุ่ม */
+        .spin-button {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #ff5e57;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 5px 0 #cc3a32;
+        }
+
+        .spin-button:hover {
+            background-color: #e04e46;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #cc3a32;
+        }
+
+        .spin-button:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #cc3a32;
+        }
+
+        .spin-button:disabled {
+            background-color: #888;
+            box-shadow: 0 5px 0 #555;
+            cursor: not-allowed;
+        }
+
+        /* คอนเทนเนอร์แสดงผลตัวเลข */
+        .result-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            min-height: 100px;
+        }
+
+        /* กล่องตัวเลขแต่ละตัว */
+        .number-box {
+            background-color: #111;
+            border: 4px solid #ffcc00;
+            border-radius: 10px;
+            width: 80px;
+            height: 100px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            color: #ffde59;
+            box-shadow: 0 0 15px rgba(255, 222, 89, 0.7);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* เอฟเฟกต์การหมุนของตัวเลข */
+        @keyframes spinning {
+            from {
+                transform: translateY(0);
+            }
+            to {
+                transform: translateY(-100%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>เครื่องสุ่มตัวเลขเหมือนตู้เกม</h1>
+        <div class="controls">
+            <label for="number-count">เลือกจำนวนตัวเลข:</label>
+            <select id="number-count">
+                <option value="1">1 ตัว</option>
+                <option value="2">2 ตัว</option>
+                <option value="3">3 ตัว</option>
+                <option value="4">4 ตัว</option>
+                <option value="5">5 ตัว</option>
+                <option value="6">6 ตัว</option>
+            </select>
+            <button class="spin-button" id="spin-button">เริ่มสุ่ม!</button>
+        </div>
+        <div class="result-container" id="result-container">
+            <!-- ตัวเลขที่สุ่มได้จะแสดงตรงนี้ -->
+        </div>
+    </div>
+
+    <script>
+        // รับอ้างอิงถึง Element ต่างๆ
+        const numberCountSelect = document.getElementById('number-count');
+        const spinButton = document.getElementById('spin-button');
+        const resultContainer = document.getElementById('result-container');
+
+        // ฟังก์ชันสำหรับสร้างกล่องตัวเลข
+        function createNumberBox() {
+            const box = document.createElement('div');
+            box.className = 'number-box';
+            return box;
+        }
+
+        // ฟังก์ชันสำหรับจำลองการหมุน
+        function spinNumber(box, finalNumber, delay) {
+            let spinCount = 0;
+            const maxSpins = 30; // จำนวนครั้งที่เปลี่ยนตัวเลขก่อนหยุด
+            const spinInterval = 50; // ความเร็วในการเปลี่ยนตัวเลข (มิลลิวินาที)
+
+            return new Promise(resolve => {
+                const interval = setInterval(() => {
+                    // เปลี่ยนตัวเลขเป็นค่าสุ่ม
+                    const randomNumber = Math.floor(Math.random() * 10);
+                    box.textContent = randomNumber;
+                    spinCount++;
+
+                    // เมื่อถึงจำนวนครั้งที่กำหนด ให้หยุดหมุน
+                    if (spinCount >= maxSpins) {
+                        clearInterval(interval);
+                        box.textContent = finalNumber;
+                        resolve();
+                    }
+                }, spinInterval + delay);
+            });
+        }
+
+        // เมื่อกดปุ่ม "เริ่มสุ่ม!"
+        spinButton.addEventListener('click', async () => {
+            // ปิดการใช้งานปุ่มระหว่างสุ่ม
+            spinButton.disabled = true;
+
+            // ล้างผลลัพธ์เก่าทั้งหมด
+            resultContainer.innerHTML = '';
+
+            // รับค่าจำนวนตัวเลขที่เลือก
+            const numberCount = parseInt(numberCountSelect.value, 10);
+
+            // สร้างกล่องตัวเลขตามจำนวนที่เลือก
+            const numberBoxes = [];
+            for (let i = 0; i < numberCount; i++) {
+                const box = createNumberBox();
+                resultContainer.appendChild(box);
+                numberBoxes.push(box);
+            }
+
+            // สุ่มตัวเลขสำหรับแต่ละกล่อง
+            const spinPromises = numberBoxes.map((box, index) => {
+                const finalNumber = Math.floor(Math.random() * 10);
+                // ทำให้แต่ละตัวเลขหยุดไม่พร้อมกันเพื่อความสมจริง
+                const delay = index * 100;
+                return spinNumber(box, finalNumber, delay);
+            });
+
+            // รอให้การสุ่มทั้งหมดเสร็จสิ้น
+            await Promise.all(spinPromises);
+
+            // เปิดการใช้งานปุ่มอีกครั้ง
+            spinButton.disabled = false;
+        });
+    </script>
+</body>
+</html>
